@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Expediente #1987 · La Mansión del Embajador</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#F3EDE0;--paper:#EBE2C8;--dark:#120E06;--ink:#221808;
+  --red:#7A1515;--gold:#9A7000;--sepia:#6E5230;--border:#A88850;
+  --green:#1A5225;--blue:#0F3A5C;--safe:env(safe-area-inset-bottom)
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--cream);color:var(--ink);font-family:'Courier Prime',monospace;display:flex;flex-direction:column}
+
+/* SETUP */
+#setup{position:fixed;inset:0;background:var(--dark);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;overflow-y:auto}
+.s-logo{font-family:'Playfair Display',serif;color:var(--cream);font-size:1.6rem;text-align:center;line-height:1.2;margin-bottom:.3rem}
+.s-sub{font-family:'IM Fell English',serif;font-style:italic;color:#B89840;font-size:.78rem;text-align:center;margin-bottom:1.5rem}
+.s-box{background:#1C1508;border:1px solid #342510;padding:1.2rem;width:100%;max-width:360px;margin-bottom:.75rem}
+.s-box label{font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#8A6A30;display:block;margin-bottom:4px;margin-top:10px}
+.s-box label:first-child{margin-top:0}
+.s-box input{width:100%;background:#120E06;color:var(--cream);border:1px solid #342510;font-family:'Courier Prime',monospace;font-size:.88rem;padding:9px 10px;-webkit-appearance:none;border-radius:0;outline:none}
+.s-box input::placeholder{color:#3A2A10}
+.s-hint{font-size:9px;color:#4A3218;line-height:1.6;margin-top:6px}
+.s-hint a{color:#907020}
+.s-btn{width:100%;max-width:360px;background:#9A7000;color:var(--dark);border:none;font-family:'Courier Prime',monospace;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:13px;cursor:pointer;margin-top:.25rem}
+.s-btn:disabled{opacity:.3;cursor:not-allowed}
+.s-err{color:#C04040;font-size:11px;text-align:center;margin-top:6px;min-height:16px}
+
+/* WAITING */
+#waiting{position:fixed;inset:0;background:var(--dark);z-index:998;display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+#waiting h2{font-family:'Playfair Display',serif;color:var(--cream);font-size:1.4rem;margin-bottom:.5rem}
+#waiting .wdesc{color:#8A7040;font-size:.8rem;margin-bottom:1.5rem;line-height:1.6}
+.slots{display:flex;flex-direction:column;gap:7px;width:100%;max-width:320px;margin-bottom:1.25rem}
+.slot{background:#1C1508;border:1px solid #342510;padding:9px 13px;display:flex;align-items:center;gap:10px}
+.slot .dot{width:7px;height:7px;border-radius:50%;background:#342510;flex-shrink:0}
+.slot.filled .dot{background:#4DB860}
+.slot-role{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#5A4020}
+.slot-name{font-size:.85rem;color:var(--cream);font-weight:700}
+.slot-name.empty{color:#342510;font-weight:400;font-style:italic}
+.my-role-box{background:#1C1508;border:1px solid var(--gold);padding:10px 15px;color:var(--gold);font-size:.8rem;line-height:1.65;max-width:320px;text-align:left}
+.my-role-box strong{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;color:#B89840}
+.w-note{font-size:9px;color:#3A2810;margin-top:1rem}
+
+/* MASTHEAD */
+.masthead{background:var(--dark);color:var(--cream);text-align:center;padding:10px 14px 7px;flex-shrink:0}
+.eyebrow{font-size:8px;letter-spacing:.22em;color:#B89840;text-transform:uppercase;margin-bottom:2px}
+.masthead h1{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--cream);line-height:1.2}
+.my-tag{font-size:8px;color:#6A5430;margin-top:2px}
+.my-tag span{color:var(--gold);font-weight:700}
+
+/* PRESENCE */
+.presence{background:#0A0804;border-bottom:1px solid #221808;padding:4px 10px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex-shrink:0;min-height:22px}
+.pc{display:flex;align-items:center;gap:3px;font-size:8px;color:#4A3820}
+.pc .d{width:5px;height:5px;border-radius:50%;background:#2A1E08;flex-shrink:0}
+.pc.on .d{background:#4DB860}
+.pc.on{color:#8A7040}
+.pc .tab{color:#3A2810;font-size:7px}
+
+/* TIMER */
+.timer-bar{background:var(--paper);border-bottom:1px solid var(--border);padding:5px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tl{font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:var(--sepia)}
+.td{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--dark);letter-spacing:.04em}
+.td.urg{color:var(--red)}
+.tc{display:flex;gap:5px}
+.tb{background:var(--dark);color:var(--cream);border:none;font-family:'Courier Prime',monospace;font-size:9px;font-weight:700;padding:4px 9px;cursor:pointer;-webkit-appearance:none}
+.tb.s{background:var(--paper);color:var(--ink);border:1px solid var(--border)}
+
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* SECTIONS */
+.sec{display:none;padding:12px}
+.sec.on{display:block}
+.sh{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--dark);margin-bottom:2px}
+.sr{border:none;border-top:2px solid var(--dark);margin-bottom:3px}
+.ss{font-family:'IM Fell English',serif;font-style:italic;font-size:.73rem;color:var(--sepia);margin-bottom:11px;line-height:1.4}
+
+/* CARDS */
+.card{background:var(--paper);border:1px solid var(--border);padding:11px;margin-bottom:9px}
+.card h3{font-family:'Playfair Display',serif;font-size:.88rem;font-weight:700;color:var(--dark);margin-bottom:5px}
+.card h3::before{content:'§ ';color:var(--gold)}
+.card p,.card li{font-size:.76rem;line-height:1.75;color:var(--ink)}
+.card ul{padding-left:1rem}
+mark{background:#C49A0020;color:var(--dark);padding:0 2px;font-weight:700}
+
+/* SUSPECT */
+.susp{background:var(--paper);border:1px solid var(--border);padding:11px;margin-bottom:9px;position:relative}
+.susp-top{display:flex;gap:9px;margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed var(--border)}
+.photo{width:42px;height:52px;background:var(--dark);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:.85rem;font-weight:700;color:var(--cream);flex-shrink:0;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.sname{font-family:'Playfair Display',serif;font-size:.88rem;font-weight:700;color:var(--dark);margin-bottom:1px}
+.srole{font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:var(--sepia);margin-bottom:4px}
+.tags{display:flex;flex-wrap:wrap;gap:3px}
+.tag{font-size:7px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 5px;border:1.5px solid}
+.tr{color:#7A1515;border-color:#7A1515;background:#7A151510}
+.tg{color:#5A4800;border-color:#9A7000;background:#9A700010}
+.tb2{color:#0F3A5C;border-color:#0F3A5C;background:#0F3A5C10}
+.sdesc{font-size:.74rem;line-height:1.65;color:var(--ink)}
+.cnum{position:absolute;top:6px;right:8px;font-size:7px;color:var(--sepia);opacity:.4}
+
+/* CLUES */
+.clue{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--border)}
+.clue:last-child{border-bottom:none}
+.cnum2{width:19px;height:19px;background:var(--dark);color:var(--cream);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cbody{font-size:.74rem;line-height:1.68;color:var(--ink)}
+.cbody strong{color:var(--red);font-weight:700}
+
+/* TIMELINE */
+.tline{position:relative;padding-left:23px}
+.tline::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:repeating-linear-gradient(to bottom,var(--dark) 0,var(--dark) 4px,transparent 4px,transparent 9px);opacity:.3}
+.ti{position:relative;margin-bottom:12px}
+.ti::before{content:'';position:absolute;left:-17px;top:4px;width:7px;height:7px;background:var(--dark);border:2px solid var(--cream);outline:1px solid var(--dark)}
+.ti-time{font-size:9px;font-weight:700;color:var(--gold);margin-bottom:1px}
+.ti-desc{font-size:.74rem;line-height:1.6;color:var(--ink)}
+.ti-desc strong{color:var(--dark);font-weight:700}
+
+/* ROLE CARD */
+.rcard{background:var(--paper);border-left:3px solid var(--dark);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 12px;margin-bottom:9px}
+.rnum{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sepia);margin-bottom:2px}
+.rtitle{font-family:'Playfair Display',serif;font-size:.88rem;font-weight:700;color:var(--dark);margin-bottom:4px}
+.rdesc{font-size:.74rem;line-height:1.65;color:var(--ink);margin-bottom:6px}
+.rsecret{padding:8px 10px;background:var(--dark);color:#C0B070;font-size:.72rem;line-height:1.6;border-left:2px solid var(--gold)}
+.rsecret::before{content:'🔒 Solo vos ves esto: ';font-weight:700;color:#C89820;font-size:.7rem}
+
+/* MAP */
+#map-svg{width:100%;border:1px solid var(--border);background:var(--paper);display:block}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.map-leg-item{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--sepia)}
+.map-leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* DOCS */
+.doc-card{background:var(--paper);border:1px solid var(--border);padding:11px;margin-bottom:9px;position:relative}
+.doc-card::before{content:'';position:absolute;top:3px;left:3px;right:-3px;bottom:-3px;border:1px solid var(--border);opacity:.25;pointer-events:none}
+.doc-title{font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;color:var(--dark);margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.doc-type{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--dark);color:var(--cream);padding:2px 6px}
+.doc-meta{font-size:8px;color:var(--sepia);margin-bottom:8px;font-style:italic}
+.doc-body{font-family:'Courier Prime',monospace;font-size:.72rem;line-height:1.8;color:var(--ink);white-space:pre-wrap;border-top:1px dashed var(--border);padding-top:8px}
+.doc-img-prompt{background:#0A0804;color:#8A7040;font-size:.7rem;padding:8px 10px;margin-top:8px;line-height:1.6;border-left:2px solid #3A2810}
+.doc-img-prompt::before{content:'🎨 Prompt IA para imagen: ';color:#6A5030;font-weight:700}
+
+/* AUDIO */
+.audio-card{background:var(--dark);border:1px solid #342510;padding:12px;margin-bottom:9px}
+.audio-title{font-family:'Playfair Display',serif;font-size:.88rem;color:var(--cream);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.audio-badge{font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--red);color:var(--cream);padding:2px 6px}
+.audio-transcript{font-family:'IM Fell English',serif;font-style:italic;font-size:.76rem;color:#C0A868;line-height:1.75;margin-bottom:8px;border-left:2px solid #3A2810;padding-left:8px}
+.audio-prompt{background:#1C1508;color:#6A5430;font-size:.7rem;padding:8px 10px;line-height:1.6;border-left:2px solid var(--gold)}
+.audio-prompt::before{content:'🎙 ElevenLabs — Pegar este texto: ';color:var(--gold);font-weight:700;display:block;margin-bottom:4px}
+
+/* BOARD (shared findings) */
+.board-add{display:flex;gap:6px;margin-bottom:10px}
+.board-input{flex:1;background:var(--paper);border:1px solid var(--border);font-family:'Courier Prime',monospace;font-size:.78rem;color:var(--ink);padding:8px 10px;-webkit-appearance:none;border-radius:0;outline:none}
+.board-input::placeholder{color:#A08858}
+.board-send{background:var(--dark);color:var(--cream);border:none;font-family:'Courier Prime',monospace;font-size:9px;font-weight:700;padding:8px 12px;cursor:pointer;flex-shrink:0;-webkit-appearance:none}
+.finding{background:var(--paper);border:1px solid var(--border);border-left:3px solid var(--dark);padding:9px 11px;margin-bottom:7px;position:relative}
+.finding.mine{border-left-color:var(--gold)}
+.finding-author{font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.finding-author .role{color:var(--sepia);font-weight:400}
+.finding-text{font-size:.76rem;line-height:1.6;color:var(--ink)}
+.finding-time{font-size:7px;color:var(--sepia);margin-top:3px}
+.finding-pin{position:absolute;top:7px;right:9px;font-size:9px;cursor:pointer;color:var(--sepia);opacity:.5}
+.finding-pin.pinned{color:var(--red);opacity:1}
+.pin-strip{background:#7A151508;border:1px solid #7A151530;border-left:3px solid var(--red);padding:8px 10px;margin-bottom:6px}
+.pin-label{font-size:7px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:5px}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100dvh - 220px);min-height:280px}
+.chat-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 0}
+.cmsg{margin-bottom:8px;padding:8px 10px;background:var(--paper);border:1px solid var(--border);border-left:3px solid var(--border)}
+.cmsg.mine{border-left-color:var(--dark)}
+.cmsg-author{font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.cmsg-author .rl{color:var(--sepia);font-weight:400}
+.cmsg-text{font-size:.76rem;line-height:1.6;color:var(--ink)}
+.cmsg-time{font-size:7px;color:var(--sepia);margin-top:2px}
+.chat-input-row{display:flex;gap:5px;padding:8px 0 2px;border-top:1px solid var(--border);margin-top:6px}
+.chat-in{flex:1;background:var(--paper);border:1px solid var(--border);font-family:'Courier Prime',monospace;font-size:.78rem;color:var(--ink);padding:8px 10px;-webkit-appearance:none;border-radius:0;outline:none}
+.chat-in::placeholder{color:#A08858}
+.chat-send{background:var(--dark);color:var(--cream);border:none;font-family:'Courier Prime',monospace;font-size:9px;font-weight:700;padding:8px 12px;cursor:pointer;flex-shrink:0;-webkit-appearance:none}
+
+/* INTERROGATION */
+.interrogation-intro{background:var(--dark);color:#C0A868;padding:11px;margin-bottom:9px;font-size:.76rem;line-height:1.65;border-left:2px solid var(--gold)}
+.interr-select{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.interr-btn{background:var(--paper);border:1.5px solid var(--border);padding:10px 7px;text-align:center;cursor:pointer;font-family:'Courier Prime',monospace;font-size:.76rem;color:var(--ink);-webkit-appearance:none;transition:all .15s}
+.interr-btn.active{background:var(--dark);color:var(--cream);border-color:var(--dark)}
+.interr-window{background:var(--dark);border:1px solid #342510;padding:11px;min-height:200px;margin-bottom:8px;position:relative}
+.interr-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #342510}
+.interr-photo{width:36px;height:44px;background:#2A1E08;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:.78rem;color:#C0A868;flex-shrink:0}
+.interr-name{font-family:'Playfair Display',serif;font-size:.88rem;color:var(--cream)}
+.interr-role2{font-size:8px;color:#5A4820;text-transform:uppercase;letter-spacing:.06em}
+.interr-msgs{min-height:120px;margin-bottom:8px}
+.interr-msg{margin-bottom:8px;display:flex;flex-direction:column}
+.interr-msg.user{align-items:flex-end}
+.interr-bubble{padding:6px 9px;font-size:.74rem;line-height:1.6;max-width:85%}
+.interr-msg.detective .interr-bubble{background:#1C1508;color:#C0A868;border-left:2px solid var(--gold)}
+.interr-msg.user .interr-bubble{background:#2A1E08;color:var(--cream);border-right:2px solid #5A4820}
+.interr-who{font-size:7px;color:#5A4820;margin-bottom:2px}
+.interr-input-row{display:flex;gap:5px}
+.interr-in{flex:1;background:#1C1508;border:1px solid #342510;color:var(--cream);font-family:'Courier Prime',monospace;font-size:.76rem;padding:7px 9px;-webkit-appearance:none;border-radius:0;outline:none}
+.interr-in::placeholder{color:#3A2810}
+.interr-send{background:var(--gold);color:var(--dark);border:none;font-family:'Courier Prime',monospace;font-size:9px;font-weight:700;padding:7px 12px;cursor:pointer;-webkit-appearance:none}
+.interr-send:disabled{opacity:.4;cursor:not-allowed}
+.interr-thinking{color:#5A4820;font-size:.72rem;font-style:italic;padding:4px 0}
+
+/* VOTES */
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.vote-btn{background:var(--paper);border:1.5px solid var(--border);padding:11px 7px;text-align:center;cursor:pointer;font-family:'Courier Prime',monospace;font-size:.76rem;font-weight:700;color:var(--ink);-webkit-appearance:none;transition:all .15s;line-height:1.4}
+.vote-btn.selected{background:var(--dark);color:var(--cream);border-color:var(--dark)}
+.vote-btn:active{transform:scale(.97)}
+.vote-results{background:var(--paper);border:1px solid var(--border);padding:11px}
+.vote-results h4{font-family:'Playfair Display',serif;font-size:.88rem;font-weight:700;color:var(--dark);margin-bottom:9px}
+.vbar{margin-bottom:7px}
+.vbar-label{font-size:9px;font-weight:700;color:var(--ink);margin-bottom:2px;display:flex;justify-content:space-between}
+.vbar-track{background:#C8B88030;height:7px;width:100%}
+.vbar-fill{background:var(--dark);height:7px;transition:width .4s}
+.vbar-who{font-size:8px;color:var(--sepia);margin-top:1px}
+.vnote{font-size:9px;color:var(--sepia);text-align:center;padding:7px 0;font-style:italic}
+
+/* SOLUTION */
+.envelope{background:var(--paper);border:2px solid var(--dark);padding:20px 14px;text-align:center}
+.envelope h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--dark);margin-bottom:5px}
+.envelope p{font-size:.76rem;color:var(--sepia);margin-bottom:13px;line-height:1.6}
+.env-icon{font-size:2rem;display:block;margin-bottom:8px}
+.reveal-btn{background:var(--dark);color:var(--cream);border:none;width:100%;font-family:'Courier Prime',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:12px;cursor:pointer;-webkit-appearance:none}
+.sol-reveal{display:none;margin-top:12px;text-align:left;background:var(--dark);color:#D0C080;padding:13px;border-top:2px solid var(--gold)}
+.sol-reveal h4{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--gold);margin-bottom:6px}
+.sol-reveal p{font-size:.74rem;line-height:1.75}
+.sol-reveal .twist{margin-top:8px;padding:8px 10px;background:#1C1508;border-left:2px solid var(--red);color:#D08080;font-size:.72rem;line-height:1.65}
+.sol-reveal .twist::before{content:'⚠ El giro: ';font-weight:700;color:var(--red)}
+
+/* BOTTOM NAV */
+.bnav{background:var(--dark);border-top:2px solid #9A7000;display:flex;justify-content:space-around;flex-shrink:0;padding-bottom:var(--safe)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 1px 4px;cursor:pointer;border:none;background:none;color:#6A5830;font-family:'Courier Prime',monospace;font-size:7px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;gap:2px;transition:color .15s;-webkit-appearance:none;border-left:.5px solid #221808;position:relative}
+.nb:first-child{border-left:none}
+.nb.on{color:#D4A820;background:#080604}
+.ni{font-size:14px;line-height:1}
+.nbadge{position:absolute;top:3px;right:50%;transform:translateX(8px);background:var(--red);color:#fff;font-size:7px;font-weight:700;width:13px;height:13px;border-radius:50%;display:none;align-items:center;justify-content:center}
+.nbadge.show{display:flex}
+
+footer{background:var(--dark);color:#3A2E18;text-align:center;padding:10px;font-size:8px;letter-spacing:.04em;line-height:1.8;flex-shrink:0}
+footer strong{color:#6A5020}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP ══ -->
+<div id="setup">
+  <div class="s-logo">Expediente #1987<br>La Mansión del Embajador</div>
+  <p class="s-sub">Un misterio colaborativo para cinco detectives</p>
+  <div class="s-box">
+    <label>Tu nombre</label>
+    <input type="text" id="p-name" placeholder="Ej: Lucía" maxlength="20">
+    <label>Supabase URL</label>
+    <input type="text" id="sb-url" placeholder="https://xxxx.supabase.co">
+    <label>Supabase Anon Key</label>
+    <input type="text" id="sb-key" placeholder="eyJhbGci...">
+    <p class="s-hint">Gratis en <a href="https://supabase.com" target="_blank">supabase.com</a> → nuevo proyecto → Settings → API. Todos los jugadores usan las mismas credenciales. El rol se asigna automáticamente al entrar (primer llegado = Detective 1, etc.)</p>
+  </div>
+  <button class="s-btn" id="join-btn" onclick="joinGame()">Entrar al caso →</button>
+  <div class="s-err" id="s-err"></div>
+</div>
+
+<!-- ══ WAITING ══ -->
+<div id="waiting">
+  <h2>Sala de espera</h2>
+  <p class="wdesc">Esperando a los cinco detectives.<br>Compartí el link con tu equipo.</p>
+  <div class="slots" id="slots">
+    <div class="slot" id="slot-0"><div class="dot"></div><div><div class="slot-role">Detective 1 · Forense</div><div class="slot-name empty" id="sn-0">Esperando...</div></div></div>
+    <div class="slot" id="slot-1"><div class="dot"></div><div><div class="slot-role">Detective 2 · Campo</div><div class="slot-name empty" id="sn-1">Esperando...</div></div></div>
+    <div class="slot" id="slot-2"><div class="dot"></div><div><div class="slot-role">Detective 3 · Legal</div><div class="slot-name empty" id="sn-2">Esperando...</div></div></div>
+    <div class="slot" id="slot-3"><div class="dot"></div><div><div class="slot-role">Detective 4 · Psicólogo</div><div class="slot-name empty" id="sn-3">Esperando...</div></div></div>
+    <div class="slot" id="slot-4"><div class="dot"></div><div><div class="slot-role">Detective 5 · Infiltrado</div><div class="slot-name empty" id="sn-4">Esperando...</div></div></div>
+  </div>
+  <div class="my-role-box" id="my-role-box"><strong>Tu rol asignado</strong>Conectando...</div>
+  <div class="w-note">El juego comienza automáticamente cuando entren los 5 · Si un jugador sale, otro puede reemplazarlo con el mismo nombre</div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<header class="masthead">
+  <div class="eyebrow">Expediente Nº 1987 · En curso</div>
+  <h1>La Mansión del Embajador</h1>
+  <div class="my-tag" id="my-tag">Conectando...</div>
+</header>
+
+<div class="presence" id="presence"></div>
+
+<div class="timer-bar">
+  <div><div class="tl">Tiempo restante</div><div class="td" id="timer">90:00</div></div>
+  <div class="tc">
+    <button class="tb s" onclick="syncTimer('reset')">↺</button>
+    <button class="tb" id="tbtn" onclick="syncTimer('toggle')">Iniciar</button>
+  </div>
+</div>
+
+<div class="scroll" id="scroll">
+
+  <!-- CASO -->
+  <div id="s-caso" class="sec on">
+    <h2 class="sh">El Caso</h2><hr class="sr">
+    <p class="ss">Informe de apertura · Policía Federal Argentina · Buenos Aires, 1967</p>
+    <div class="card"><h3>La víctima</h3><p>El sábado 18 de noviembre de 1967, el cuerpo del <mark>Embajador Ernesto Villalba</mark> —diplomático de carrera y negociador clave de un acuerdo secreto con potencias europeas— fue hallado en su estudio privado en la mansión de Palermo Chico. Causa de muerte aparente: disparo único en la sien, presentado como suicidio. Sin embargo, el forense detectó que la <mark>pólvora no coincide con la posición de la mano</mark> y el ángulo del proyectil descarta el autoapunte.</p></div>
+    <div class="card"><h3>El contexto</h3><p>Esa noche se celebraba una cena privada en la mansión con cuatro invitados de confianza del Embajador. Todos declararon haber estado en el salón principal cuando se oyó el disparo. La puerta del estudio estaba cerrada con llave desde adentro —pero hay una <mark>ventana trasera al jardín</mark> sin testigos. Nadie podía haber huido sin pasar por el jardín o el pasillo.</p></div>
+    <div class="card"><h3>La complicación</h3><p>Villalba llevaba días negociando en secreto la <mark>transferencia de fondos negros</mark> de una operación de inteligencia triangulada entre Argentina, Italia y Francia. Al momento del disparo, el maletín con los documentos de la operación había desaparecido. Hay dos personas con acceso a la caja fuerte del estudio y al menos <mark>tres con motivos para querer muerto</mark> al Embajador.</p></div>
+    <div class="card"><h3>Misión</h3><p>Tienen <mark>90 minutos</mark> para determinar: ① quién mató al Embajador, ② si actuó solo o hubo encubrimiento, ③ quién tiene los documentos desaparecidos. Usen el tablero para compartir hallazgos, el chat para debatir y el interrogatorio para presionar a los sospechosos.</p></div>
+  </div>
+
+  <!-- SOSPECHOSOS -->
+  <div id="s-sosp" class="sec">
+    <h2 class="sh">Sospechosos</h2><hr class="sr">
+    <p class="ss">Cinco invitados en la cena privada — todos tenían acceso a la mansión esa noche</p>
+
+    <div class="susp">
+      <div class="cnum">SOS-001</div>
+      <div class="susp-top">
+        <div class="photo">RC</div>
+        <div>
+          <div class="sname">Roberto Cazaux</div>
+          <div class="srole">Socio comercial del Embajador</div>
+          <div class="tags"><span class="tag tr">Deuda millonaria</span><span class="tag tg">Acceso al estudio</span></div>
+        </div>
+      </div>
+      <p class="sdesc">Empresario de importaciones que le debía al Embajador 800.000 pesos de una inversión fallida. Villalba le había dado un ultimátum: pagar antes de fin de mes o revelar las irregularidades contables al Estado. Cazaux era el único invitado además de la familia con llave propia a la mansión. Afirma haber estado en el salón en todo momento.</p>
+    </div>
+
+    <div class="susp">
+      <div class="cnum">SOS-002</div>
+      <div class="susp-top">
+        <div class="photo">IS</div>
+        <div>
+          <div class="sname">Inés Solano</div>
+          <div class="srole">Secretaria privada del Embajador</div>
+          <div class="tags"><span class="tag tr">Conocía los documentos</span><span class="tag tb2">Relación encubierta</span></div>
+        </div>
+      </div>
+      <p class="sdesc">Secretaria de confianza durante seis años. Sabía la combinación de la caja fuerte y el contenido exacto del maletín. Tres semanas antes del crimen, Villalba le comunicó que la despediría para "preservar la operación". Existe evidencia de una relación sentimental entre ambos que terminó mal. Fue la última persona en hablar con él esa noche antes de que se encerrara en el estudio.</p>
+    </div>
+
+    <div class="susp">
+      <div class="cnum">SOS-003</div>
+      <div class="susp-top">
+        <div class="photo">CP</div>
+        <div>
+          <div class="sname">Cnel. Héctor Pereyra</div>
+          <div class="srole">Enlace militar con el Ministerio</div>
+          <div class="tags"><span class="tag tr">Inteligencia militar</span><span class="tag tb2">Orden de neutralizar</span></div>
+        </div>
+      </div>
+      <p class="sdesc">Oficial de enlace que supervisaba la operación de fondos desde el lado del Ejército. Cuando Villalba amenazó con exponer públicamente los fondos negros ante un organismo internacional, Pereyra recibió "instrucciones de contención" de su cadena de mando. Entrenado en técnicas de inteligencia. Afirma haber salido a fumar al jardín delantero justo antes del disparo, pero nadie lo corrobora.</p>
+    </div>
+
+    <div class="susp">
+      <div class="cnum">SOS-004</div>
+      <div class="susp-top">
+        <div class="photo">MC</div>
+        <div>
+          <div class="sname">María Clara Villalba</div>
+          <div class="srole">Esposa del Embajador</div>
+          <div class="tags"><span class="tag tg">Heredera del seguro</span><span class="tag tb2">Matrimonio deteriorado</span></div>
+        </div>
+      </div>
+      <p class="sdesc">Esposa del Embajador desde 1948. Beneficiaria de un seguro de vida de dos millones de pesos. La pareja llevaba meses en crisis severa y según el abogado de familia, Villalba había iniciado en secreto trámites de divorcio. María Clara perdería el acceso al patrimonio diplomático si el divorcio avanzaba. Declaró estar llorando en su dormitorio cuando oyó el disparo, pero su dormitorio da al jardín trasero.</p>
+    </div>
+
+    <div class="susp">
+      <div class="cnum">SOS-005</div>
+      <div class="susp-top">
+        <div class="photo">FD</div>
+        <div>
+          <div class="sname">Felipe Darío</div>
+          <div class="srole">Periodista de investigación</div>
+          <div class="tags"><span class="tag tr">Chantaje documentado</span><span class="tag tg">Acceso irregular</span></div>
+        </div>
+      </div>
+      <p class="sdesc">Periodista del diario La Nación especializado en política exterior. Tenía en su poder fotografías comprometedoras de Villalba en una reunión con representantes de una facción prohibida. Llevaba semanas extorsionándolo: dinero a cambio de silencio. Fue invitado a la cena "por presión", no por amistad. Su presencia esa noche nunca fue explicada satisfactoriamente al resto de los invitados.</p>
+    </div>
+  </div>
+
+  <!-- PISTAS -->
+  <div id="s-pist" class="sec">
+    <h2 class="sh">Pistas</h2><hr class="sr">
+    <p class="ss">Evidencia física y testimonios — algunos se contradicen deliberadamente</p>
+
+    <div class="card"><h3>Evidencia física · Estudio del Embajador</h3>
+      <div class="clue"><div class="cnum2">1</div><div class="cbody">El arma reglamentaria de Villalba estaba en la caja fuerte, cerrada. El arma del disparo era una <strong>Beretta italiana sin número de serie</strong> — no registrada en Argentina.</div></div>
+      <div class="clue"><div class="cnum2">2</div><div class="cbody">La caja fuerte estaba <strong>abierta y vacía</strong>. La combinación solo la conocían Villalba e Inés Solano. No hay señales de forzado.</div></div>
+      <div class="clue"><div class="cnum2">3</div><div class="cbody">En el marco de la ventana trasera: <strong>fibras de tela oscura</strong> —posiblemente de un saco masculino— atrapadas en el cierre. La ventana da directamente al jardín trasero.</div></div>
+      <div class="clue"><div class="cnum2">4</div><div class="cbody">Sobre el escritorio: un vaso de whisky con <strong>huellas de dos personas distintas</strong>. Solo una coincide con la víctima.</div></div>
+      <div class="clue"><div class="cnum2">5</div><div class="cbody">En el cenicero: <strong>colillas de dos marcas diferentes</strong>. Villalba no fumaba. Una colilla es de una marca francesa de distribución muy restringida.</div></div>
+      <div class="clue"><div class="cnum2">6</div><div class="cbody">El ángulo del proyectil indica que el disparo se hizo <strong>de frente y levemente desde arriba</strong> — incompatible con suicidio, compatible con alguien de mayor estatura parado frente a la víctima sentada.</div></div>
+    </div>
+
+    <div class="card"><h3>Testimonios — atención a las contradicciones</h3>
+      <div class="clue"><div class="cnum2">A</div><div class="cbody"><strong>Cazaux</strong> dice haber estado en el salón toda la noche. Pero el mayordomo recuerda haberlo visto "dirigiéndose al ala sur" alrededor de las 22:40.</div></div>
+      <div class="clue"><div class="cnum2">B</div><div class="cbody"><strong>Inés Solano</strong> dice que su última conversación con el Embajador fue a las 22:00. Una llamada telefónica al estudio a las 22:35 fue atendida —y cortada— desde adentro.</div></div>
+      <div class="clue"><div class="cnum2">C</div><div class="cbody"><strong>Pereyra</strong> afirma haber salido al jardín delantero. Pero el jardinero de guardia dice que nadie entró por esa puerta esa noche — la chapa estaba corrida desde adentro.</div></div>
+      <div class="clue"><div class="cnum2">D</div><div class="cbody"><strong>María Clara</strong> dice haber oído el disparo desde su dormitorio. Pero el médico de la familia confirmó que toma somníferos fuertes cada noche desde hace meses. Su dormitorio da al jardín trasero.</div></div>
+      <div class="clue"><div class="cnum2">E</div><div class="cbody"><strong>Felipe Darío</strong> dice haber estado en el baño de visitas cuando ocurrió el disparo. El baño está en el ala opuesta al estudio — pero el reloj del pasillo muestra que la luz del baño se encendió <strong>después</strong> del disparo, no antes.</div></div>
+      <div class="clue"><div class="cnum2">F</div><div class="cbody">La marca de los cigarrillos franceses en el cenicero corresponde a <strong>Gitanes Maïs</strong> —una marca que solo se consigue en la embajada francesa o en contactos diplomáticos. Pereyra fue attaché en París entre 1959 y 1963.</div></div>
+    </div>
+
+    <div class="card"><h3>Pistas falsas — cuidado</h3>
+      <div class="clue"><div class="cnum2">★</div><div class="cbody">Inés Solano tiene la combinación de la caja fuerte y conocía los documentos, pero los tomó <strong>antes del asesinato</strong>, con la intención de usarlos como seguro propio. No mató al Embajador.</div></div>
+      <div class="clue"><div class="cnum2">★</div><div class="cbody">Cazaux tiene la deuda y el motivo económico más obvio, pero su movimiento esa noche fue hacia el estudio <strong>para pedir tiempo</strong>, no para matar. Encontró la puerta ya cerrada.</div></div>
+    </div>
+  </div>
+
+  <!-- CRONOLOGÍA -->
+  <div id="s-cron" class="sec">
+    <h2 class="sh">Cronología</h2><hr class="sr">
+    <p class="ss">Sábado 18 de noviembre de 1967 · Mansión Villalba, Palermo Chico · Buenos Aires</p>
+    <div class="card"><div class="tline">
+      <div class="ti"><div class="ti-time">20:00 hs</div><div class="ti-desc">Llegan los cinco invitados. Villalba los recibe en el salón principal. Aparenta normalidad pero varios notan que está tenso. <strong>Pereyra</strong> y él intercambian una mirada significativa al saludarse.</div></div>
+      <div class="ti"><div class="ti-time">21:00 hs</div><div class="ti-desc">Cena en el comedor. <strong>Felipe Darío</strong> intenta sentarse cerca del Embajador pero es reubicado por <strong>Inés Solano</strong>. Durante la cena, Villalba recibe una nota escrita en papel doblado que lee y destruye.</div></div>
+      <div class="ti"><div class="ti-time">21:40 hs</div><div class="ti-desc"><strong>Inés Solano</strong> entra al estudio con el pretexto de buscar un documento. Está sola allí durante unos 12 minutos. La caja fuerte queda detrás de ella cuando sale.</div></div>
+      <div class="ti"><div class="ti-time">22:00 hs</div><div class="ti-desc">Villalba se excusa y se retira al estudio. Cierra la puerta con llave. <strong>Inés Solano</strong> es la última en hablar con él en el umbral.</div></div>
+      <div class="ti"><div class="ti-time">22:35 hs</div><div class="ti-desc">El teléfono del estudio suena. Alguien lo atiende desde adentro y corta. El mayordomo ve a <strong>Cazaux</strong> dirigirse al ala sur.</div></div>
+      <div class="ti"><div class="ti-time">22:40 hs</div><div class="ti-desc"><strong>Pereyra</strong> dice haber ido al jardín delantero a fumar. <strong>María Clara</strong> sube a su dormitorio en el ala este.</div></div>
+      <div class="ti"><div class="ti-time">22:48 hs</div><div class="ti-desc">Se escucha el disparo. Todos declaran haber escuchado y acudido juntos al estudio. La puerta estaba cerrada con llave desde adentro.</div></div>
+      <div class="ti"><div class="ti-time">22:52 hs</div><div class="ti-desc">El mayordomo abre con llave maestra. Hallan a Villalba muerto en su sillón. La ventana trasera está entreabierta. La caja fuerte, abierta y vacía.</div></div>
+      <div class="ti"><div class="ti-time">23:15 hs</div><div class="ti-desc">Llega la Policía Federal. <strong>Felipe Darío</strong> intenta retirarse con la excusa de "avisar al diario" pero es detenido en la puerta.</div></div>
+    </div></div>
+  </div>
+
+  <!-- MAPA -->
+  <div id="s-mapa" class="sec">
+    <h2 class="sh">Plano de la mansión</h2><hr class="sr">
+    <p class="ss">Planta baja · Mansión Villalba, Palermo Chico · Vista esquemática</p>
+    <svg id="map-svg" viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;border:1px solid var(--border);background:#EBE2C8;display:block">
+      <!-- Exterior -->
+      <rect x="8" y="8" width="324" height="224" rx="6" fill="#DDD5B8" stroke="#A88850" stroke-width="1.5"/>
+      <!-- Jardín trasero -->
+      <rect x="8" y="170" width="324" height="62" rx="0" fill="#C8D5B0" stroke="#A88850" stroke-width=".5"/>
+      <text x="170" y="205" text-anchor="middle" font-family="Courier Prime,monospace" font-size="7" fill="#5A7040">JARDÍN TRASERO</text>
+      <!-- Pasillo central -->
+      <rect x="120" y="60" width="100" height="110" fill="#F0E8D0" stroke="#C4A870" stroke-width=".5"/>
+      <text x="170" y="120" text-anchor="middle" font-family="Courier Prime,monospace" font-size="7" fill="#9A7840">PASILLO</text>
+      <!-- Estudio (escena del crimen) -->
+      <rect x="220" y="15" width="105" height="85" rx="2" fill="#C8201810" stroke="#7A1515" stroke-width="1.5"/>
+      <text x="272" y="38" text-anchor="middle" font-family="Playfair Display,serif" font-size="8" font-weight="700" fill="#7A1515">ESTUDIO</text>
+      <text x="272" y="52" text-anchor="middle" font-family="Courier Prime,monospace" font-size="6.5" fill="#7A1515">Villalba</text>
+      <text x="272" y="63" text-anchor="middle" font-size="12">💀</text>
+      <text x="272" y="75" text-anchor="middle" font-family="Courier Prime,monospace" font-size="6" fill="#7A1515">Ventana trasera →</text>
+      <!-- Salón principal -->
+      <rect x="15" y="15" width="100" height="85" rx="2" fill="#E8DFC0" stroke="#A88850" stroke-width="1"/>
+      <text x="65" y="38" text-anchor="middle" font-family="Playfair Display,serif" font-size="8" font-weight="700" fill="#221808">SALÓN</text>
+      <text x="65" y="52" text-anchor="middle" font-family="Courier Prime,monospace" font-size="6" fill="#6E5230">Todos presentes</text>
+      <text x="65" y="63" text-anchor="middle" font-size="10">🛋</text>
+      <!-- Comedor -->
+      <rect x="15" y="105" width="100" height="60" rx="2" fill="#E8DFC0" stroke="#A88850" stroke-width="1"/>
+      <text x="65" y="130" text-anchor="middle" font-family="Playfair Display,serif" font-size="8" font-weight="700" fill="#221808">COMEDOR</text>
+      <text x="65" y="145" text-anchor="middle" font-family="Courier Prime,monospace" font-size="6" fill="#6E5230">Cena 21:00 hs</text>
+      <!-- Dormitorio M. Clara -->
+      <rect x="220" y="105" width="105" height="60" rx="2" fill="#E8DFC0" stroke="#A88850" stroke-width="1"/>
+      <text x="272" y="128" text-anchor="middle" font-family="Playfair Display,serif" font-size="8" font-weight="700" fill="#221808">DORMITORIO</text>
+      <text x="272" y="140" text-anchor="middle" font-family="Courier Prime,monospace" font-size="6.5" fill="#6E5230">María Clara</text>
+      <text x="272" y="151" text-anchor="middle" font-family="Courier Prime,monospace" font-size="6" fill="#9A8050">Da al jardín</text>
+      <!-- Baño visitas -->
+      <rect x="120" y="15" width="95" height="42" rx="2" fill="#E8DFC0" stroke="#A88850" stroke-width="1"/>
+      <text x="167" y="34" text-anchor="middle" font-family="Playfair Display,serif" font-size="7.5" font-weight="700" fill="#221808">BAÑO VISITAS</text>
+      <text x="167" y="46" text-anchor="middle" font-family="Courier Prime,monospace" font-size="5.5" fill="#6E5230">Darío (coartada)</text>
+      <!-- Jardín delantero -->
+      <rect x="8" y="168" width="100" height="32" rx="0" fill="#B8C8A0" stroke="#A88850" stroke-width=".5"/>
+      <text x="58" y="188" text-anchor="middle" font-family="Courier Prime,monospace" font-size="6" fill="#5A7040">Jardín delantero</text>
+      <text x="58" y="197" text-anchor="middle" font-family="Courier Prime,monospace" font-size="5.5" fill="#5A7040">Pereyra (coartada)</text>
+      <!-- Puertas -->
+      <rect x="112" y="94" width="6" height="4" fill="#9A7840"/>
+      <rect x="218" y="94" width="6" height="4" fill="#7A1515"/>
+      <!-- Flecha ventana trasera -->
+      <path d="M272 168 L272 175" stroke="#7A1515" stroke-width="1.5" marker-end="url(#arr)"/>
+      <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7A1515"/></marker></defs>
+      <!-- Leyenda -->
+      <rect x="12" y="228" width="6" height="6" fill="#7A1515" opacity=".7"/>
+      <text x="22" y="235" font-family="Courier Prime,monospace" font-size="6" fill="#6E5230">Escena del crimen</text>
+      <rect x="110" y="228" width="6" height="6" fill="#E8DFC0" stroke="#A88850" stroke-width="1"/>
+      <text x="120" y="235" font-family="Courier Prime,monospace" font-size="6" fill="#6E5230">Dependencias</text>
+      <rect x="210" y="228" width="6" height="6" fill="#B8C8A0"/>
+      <text x="220" y="235" font-family="Courier Prime,monospace" font-size="6" fill="#6E5230">Jardines</text>
+    </svg>
+    <div class="map-legend">
+      <div class="map-leg-item"><div class="map-leg-dot" style="background:#7A1515"></div>Estudio — escena del crimen</div>
+      <div class="map-leg-item"><div class="map-leg-dot" style="background:#A88850"></div>Dependencias</div>
+      <div class="map-leg-item"><div class="map-leg-dot" style="background:#7A9850"></div>Jardines</div>
+    </div>
+    <div class="card" style="margin-top:10px"><h3>Observaciones del plano</h3>
+      <p>• El estudio tiene una única ventana trasera que da al jardín trasero — sin iluminación esa noche.<br>
+      • El dormitorio de María Clara también da al jardín trasero: hay visión directa a la ventana del estudio.<br>
+      • El baño de visitas está en el ala opuesta al estudio — se tarda al menos 2 minutos en llegar.<br>
+      • La puerta del jardín delantero tenía la chapa corrida — nadie podía haber entrado ni salido por allí.</p>
+    </div>
+  </div>
+
+  <!-- DOCUMENTOS -->
+  <div id="s-docs" class="sec">
+    <h2 class="sh">Documentos</h2><hr class="sr">
+    <p class="ss">Evidencia documental hallada durante la investigación — autenticidad a verificar</p>
+
+    <div class="doc-card">
+      <div class="doc-title"><span class="doc-type">Carta</span> Carta de Villalba a Solano</div>
+      <div class="doc-meta">Fecha: 2 de noviembre de 1967 · Hallada en el bolso de Inés Solano · Doblada, sin sobre</div>
+      <div class="doc-body">Inés:
+
+Lo que pasó entre nosotros no puede repetirse.
+Tomé una decisión respecto al proyecto y eso incluye
+reorganizar mi equipo de trabajo.
+
+A partir del 1º de diciembre ya no será necesaria
+tu presencia en la embajada. Recibirás tres meses
+de indemnización y una carta de recomendación.
+
+Te pido que mantengas la reserva habitual sobre
+todo lo que conocés. No sería conveniente para
+ninguno de los dos que cierta información circulara.
+
+Espero tu comprensión.
+
+                                    E. Villalba</div>
+      <div class="doc-img-prompt">Handwritten letter on embossed diplomatic stationery, 1960s Argentina, fountain pen cursive, slight water mark in upper corner, aged yellowish paper, black and white photography, noir lighting, folded creases visible, no legible text needed.</div>
+    </div>
+
+    <div class="doc-card">
+      <div class="doc-title"><span class="doc-type">Telegrama</span> Telegrama cifrado — interceptado por inteligencia</div>
+      <div class="doc-meta">Fecha: 15 de noviembre de 1967 · Interceptado en la central de comunicaciones · Remitente: código no identificado</div>
+      <div class="doc-body">PRIORIDAD MÁXIMA · CIFRADO NIVEL 4
+
+DESTINO: [REDACTADO]
+REMITENTE: OPERACIÓN PALOMA
+
+"DOCUMENTOS CONFIRMADOS EN DESTINO.
+RETRIEVAL PROGRAMADO PARA NOCHE DEL 18.
+CONTENCIÓN AUTORIZADA SI HAY RIESGO.
+NO DEJEN RASTROS."
+
+REF: FONDOS / FASE FINAL
+
+——————————————————
+[sello ilegible · tinta azul]</div>
+      <div class="doc-img-prompt">Top secret telegram on yellow telegraph paper, 1960s Argentina, typewritten text, blue ink "PRIORIDAD" rubber stamp, slightly crumpled edges, high contrast noir photography, spy thriller aesthetic, cryptic cipher codes visible.</div>
+    </div>
+
+    <div class="doc-card">
+      <div class="doc-title"><span class="doc-type">Nota</span> Nota manuscrita — hallada en el estudio</div>
+      <div class="doc-meta">Fecha: sin fecha · Hallada parcialmente quemada en el cenicero del estudio · Escritura no identificada</div>
+      <div class="doc-body">...si Villalba llega a presentar el informe
+ante la comisión del jueves, todo lo que
+construimos en tres años queda expuesto.
+
+Tenés que detenerlo antes de que salga
+de Buenos Aires. Usá lo que sea necesario.
+
+Yo me encargo del resto desde París.
+
+              — H.</div>
+      <div class="doc-img-prompt">Partially burned handwritten note on plain paper, 1960s, urgent cursive handwriting, charred edges, ash marks, black and white dramatic lighting, the paper is torn on one corner, mysterious and threatening tone, document evidence photography.</div>
+    </div>
+
+    <div class="card">
+      <h3>Cómo generar las imágenes</h3>
+      <p>Cada documento tiene un prompt en inglés al pie. Para crear las imágenes:<br><br>
+      1. Copiá el prompt de cada documento<br>
+      2. Pegalo en <strong>DALL-E 3</strong> (ChatGPT Plus), <strong>Midjourney</strong> o <strong>Adobe Firefly</strong><br>
+      3. Descargá la imagen y reemplazá las iniciales en la etiqueta &lt;img&gt; de cada sospechoso<br><br>
+      Las imágenes generadas tienen estética de época (1960s) que encaja con el caso.</p>
+    </div>
+  </div>
+
+  <!-- AUDIO -->
+  <div id="s-audio" class="sec">
+    <h2 class="sh">Testimonios de audio</h2><hr class="sr">
+    <p class="ss">Grabaciones del interrogatorio preliminar · Comisaría 15ª · Buenos Aires, 19 de noviembre de 1967</p>
+
+    <div class="audio-card">
+      <div class="audio-title"><span class="audio-badge">AUDIO 01</span> Carlos Ríos — mayordomo de la mansión</div>
+      <div class="audio-transcript">"Yo vi al señor Cazaux... sí, caminando hacia el ala sur, eso fue como a las diez y media de la noche. Él me dice que estuvo todo el tiempo en el salón pero yo lo vi. No quiero meterme en problemas, ¿eh? Solo digo lo que vi. Después el disparo... todos salimos al pasillo juntos, sí, todos juntos. Aunque la señora tardó un poco más, creo. Pero no quiero decir nada malo de nadie."</div>
+      <div class="audio-prompt">Narrate in first person as Carlos Ríos, an Argentine household butler in his 60s, 1967, giving a nervous police statement. Voice: male, elderly, working class Buenos Aires accent, fearful of repercussions, reluctant but honest, pauses frequently, respectful diction. Slightly trembling when mentioning the employer's wife.</div>
+    </div>
+
+    <div class="audio-card">
+      <div class="audio-title"><span class="audio-badge">AUDIO 02</span> Inés Solano — primera declaración</div>
+      <div class="audio-transcript">"Yo solo fui a buscar los contratos del acuerdo de noviembre, que el Embajador me pidió antes de la cena. La caja fuerte la abrí con mi combinación, que él me dio hace tres años para exactamente esos casos. Saqué los contratos y me fui. Eso fue a las nueve y cuarenta. Lo juro. Lo que pasó después no tiene nada que ver conmigo. Y sí, él me iba a despedir. Pero yo no mato a nadie por eso."</div>
+      <div class="audio-prompt">Narrate in first person as Inés Solano, an Argentine woman in her 30s, private secretary, giving a police statement in 1967. Voice: educated, controlled, fighting back emotion, middle-class Buenos Aires accent. She's guilty of something but not murder. Defiant undertone, slightly over-explaining.</div>
+    </div>
+
+    <div class="audio-card">
+      <div class="audio-title"><span class="audio-badge">AUDIO 03</span> Felipe Darío — declaración inicial</div>
+      <div class="audio-transcript">"Yo estaba en el baño. Punto. No escuché nada raro hasta el disparo y entonces salí corriendo como todos. Mire, yo vine a esa cena porque el Embajador me invitó, así de simple. Tengo el derecho a estar callado, ¿no? Mi abogado dice que no tengo que contestar más sin él presente. Y lo del chantaje es una calumnia. Una calumnia completa."</div>
+      <div class="audio-prompt">Narrate in first person as Felipe Darío, an Argentine investigative journalist in his 40s giving a police statement in 1967. Voice: male, defensive, educated, Buenos Aires accent, clipped sentences when cornered, tries to sound calm but cracks slightly. He's hiding the blackmail but didn't commit the murder. Slightly theatrical indignation.</div>
+    </div>
+
+    <div class="card">
+      <h3>Cómo generar los audios</h3>
+      <p>1. Ir a <strong>ElevenLabs.io</strong> (plan gratuito disponible)<br>
+      2. Crear una voz nueva o usar una de las voces predefinidas en español<br>
+      3. En el campo de texto, pegar la transcripción de cada testimonio<br>
+      4. Ajustar el "stability" bajo y "clarity" alto para voz más humana<br>
+      5. Descargar el MP3 y reproducirlo durante el juego<br><br>
+      Los prompts de caracterización de voz son para que le expliques a ElevenLabs cómo debe sonar cada personaje usando su función "Voice Design".</p>
+    </div>
+  </div>
+
+  <!-- ROLES -->
+  <div id="s-roles" class="sec">
+    <h2 class="sh">Tu rol</h2><hr class="sr">
+    <p class="ss">Pistas exclusivas asignadas a tu detective — solo vos las ves</p>
+    <div id="role-content">
+      <div class="card"><h3>Cargando tu rol...</h3><p>Conectando con el servidor. Si esto persiste, recargá la página.</p></div>
+    </div>
+  </div>
+
+  <!-- TABLERO -->
+  <div id="s-tablero" class="sec">
+    <h2 class="sh">Tablero</h2><hr class="sr">
+    <p class="ss">Hallazgos compartidos — cualquier detective puede publicar</p>
+    <div class="board-add">
+      <input class="board-input" type="text" id="board-input" placeholder="Publicar un hallazgo o teoría..." maxlength="200">
+      <button class="board-send" onclick="addFinding()">+ Publicar</button>
+    </div>
+    <div id="pinned-section" style="display:none">
+      <div class="pin-label">📌 Hallazgos clave</div>
+      <div id="pinned-list"></div>
+    </div>
+    <div id="findings-list"><div style="text-align:center;font-size:.76rem;color:var(--sepia);padding:1rem;font-style:italic">El tablero está vacío. ¡Publicá el primer hallazgo!</div></div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="s-chat" class="sec">
+    <h2 class="sh">Chat</h2><hr class="sr">
+    <p class="ss">Canal entre detectives — debatí pistas y teorías</p>
+    <div class="chat-wrap">
+      <div class="chat-msgs" id="chat-msgs">
+        <div style="text-align:center;font-size:.74rem;color:var(--sepia);padding:1rem;font-style:italic">Canal activo. Compartí lo que encontraste.</div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-in" type="text" id="chat-in" placeholder="Escribí tu mensaje..." maxlength="200" onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="chat-send" onclick="sendChat()">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERROGATORIO -->
+  <div id="s-interr" class="sec">
+    <h2 class="sh">Interrogatorio</h2><hr class="sr">
+    <p class="ss">Interrogá a cualquier sospechoso — la IA responde en personaje</p>
+    <div class="interrogation-intro">Los sospechosos pueden mentir. Presioná con contradicciones y observá sus reacciones. Lo que digás en el interrogatorio no se comparte automáticamente con tu equipo — publicá los hallazgos importantes en el Tablero.</div>
+    <div class="interr-select">
+      <button class="interr-btn" onclick="selectSuspect('Roberto Cazaux','Empresario de importaciones, Buenos Aires 1967. Le debés 800.000 pesos al Embajador y te dio un ultimátum que vence a fin de mes. Fuiste al ala sur a las 22:40 para intentar hablar con él, no para matarlo — encontraste la puerta ya cerrada y volviste. Estás aterrado de que crean que lo mataste. Admitís que fuiste al ala sur si te acorralan, pero insistís en que la puerta ya estaba cerrada. Tono: nervioso, sudoroso, se contradice en detalles menores.')">Cazaux</button>
+      <button class="interr-btn" onclick="selectSuspect('Inés Solano','Secretaria privada del Embajador, Buenos Aires 1967. Abriste la caja fuerte a las 21:40 y tomaste los documentos de la operación como seguro propio — no para venderlos sino para protegerte de la despedida. No mataste al Embajador aunque terminaron su relación y te iba a echar. Si te presionan con la caja decís que abriste para buscar contratos que él te pidió. Sos inteligente, controlada, con rabia contenida. Tono: educada, fría, levemente amenazante cuando siente que la acorralan.')">Solano</button>
+      <button class="interr-btn" onclick="selectSuspect('Cnel. Héctor Pereyra','Oficial de inteligencia militar argentino, Buenos Aires 1967. Sos el asesino. Recibiste orden de contener a Villalba antes de que expusiera los fondos. Entraste al estudio por la ventana trasera del jardín, disparaste con la Beretta sin registro y saliste. Tu coartada del jardín delantero es falsa — la puerta tenía la chapa corrida. Si mencionan el cigarrillo francés, decís que no fumás. Negás todo con calma militar. Entrenado para resistir interrogatorios. Tono: autoritario, frío, nunca pierde la compostura, usa el rango para intimidar.')">Pereyra</button>
+      <button class="interr-btn" onclick="selectSuspect('María Clara Villalba','Esposa del Embajador, Buenos Aires 1967. No mataste a tu marido aunque el divorcio te haría perder todo. Tomaste tu somnífero esa noche pero en realidad estabas despierta. Desde tu ventana viste una silueta en el jardín trasero antes del disparo pero no decís quién era por miedo a represalias. Si te presionan, finalmente admitís que viste una figura alta con saco oscuro cruzar el jardín hacia la ventana del estudio. Tono: aristocrático, dolido, protege algo más allá de sí misma.')">M. Clara</button>
+      <button class="interr-btn" onclick="selectSuspect('Felipe Darío','Periodista de investigación, Buenos Aires 1967. Tenías fotos comprometedoras de Villalba y lo extorsionabas. Para vos era más valioso vivo y pagando. La luz del baño se encendió después del disparo porque estabas en el pasillo espiando — querías entrar al estudio a robar documentos antes de que llegara la policía. Sos evasivo, inteligente, usás el periodismo como escudo. Si te acorralan con el timing de la luz, decís que "el baño tiene una demora en el interruptor". Tono: irónico, arrogante, nervioso debajo de la fachada.')">Darío</button>
+    </div>
+    <div class="interr-window" id="interr-window">
+      <div style="text-align:center;color:#3A2810;font-size:.76rem;padding:2rem;font-style:italic">Elegí un sospechoso para comenzar el interrogatorio</div>
+    </div>
+  </div>
+
+  <!-- VOTOS -->
+  <div id="s-votos" class="sec">
+    <h2 class="sh">Veredicto</h2><hr class="sr">
+    <p class="ss">¿Quién mató al Embajador Villalba? ¿Quién robó los documentos?</p>
+    <div class="card"><h3>Pregunta 1 — El asesino</h3>
+      <div class="vote-grid" id="vote-grid-1">
+        <button class="vote-btn" onclick="castVote(1,'Roberto Cazaux')">Roberto<br>Cazaux</button>
+        <button class="vote-btn" onclick="castVote(1,'Inés Solano')">Inés<br>Solano</button>
+        <button class="vote-btn" onclick="castVote(1,'Cnel. Pereyra')">Cnel.<br>Pereyra</button>
+        <button class="vote-btn" onclick="castVote(1,'María Clara')">María<br>Clara</button>
+        <button class="vote-btn" onclick="castVote(1,'Felipe Darío')">Felipe<br>Darío</button>
+      </div>
+      <div class="vote-results"><h4>Votos en tiempo real</h4><div id="vbars-1"></div><div class="vnote" id="vnote-1">Sin votos aún</div></div>
+    </div>
+    <div class="card"><h3>Pregunta 2 — ¿Quién robó los documentos?</h3>
+      <div class="vote-grid" id="vote-grid-2">
+        <button class="vote-btn" onclick="castVote(2,'Inés Solano')">Inés Solano</button>
+        <button class="vote-btn" onclick="castVote(2,'Cnel. Pereyra')">Pereyra</button>
+        <button class="vote-btn" onclick="castVote(2,'Roberto Cazaux')">Cazaux</button>
+        <button class="vote-btn" onclick="castVote(2,'Felipe Darío')">Darío</button>
+        <button class="vote-btn" onclick="castVote(2,'No se sabe')">No se sabe</button>
+      </div>
+      <div class="vote-results"><h4>Votos en tiempo real</h4><div id="vbars-2"></div><div class="vnote" id="vnote-2">Sin votos aún</div></div>
+    </div>
+  </div>
+
+  <!-- SOLUCIÓN -->
+  <div id="s-solucion" class="sec">
+    <h2 class="sh">Solución</h2><hr class="sr">
+    <p class="ss">Solo abrir cuando todo el equipo haya votado</p>
+    <div class="envelope">
+      <span class="env-icon">✉</span>
+      <h3>Sobre sellado — Veredicto final</h3>
+      <p>¿Todos votaron en la sección anterior? ¿El equipo llegó a un consenso? Entonces rompan el sello.</p>
+      <button class="reveal-btn" onclick="document.getElementById('sol').style.display='block';this.style.display='none'">Romper el sello →</button>
+      <div class="sol-reveal" id="sol">
+        <h4>El asesino: Coronel Héctor Pereyra</h4>
+        <p>Pereyra actuó bajo órdenes de una cadena de mando que involucraba oficiales argentinos y contactos europeos en la operación de fondos negros. Cuando Villalba amenazó con exponer todo ante un organismo internacional el jueves siguiente, Pereyra recibió la orden de "contención definitiva". Entró a la mansión esa noche por la ventana trasera del jardín —que conocía de visitas anteriores—, accedió al estudio mientras todos estaban en el salón, disparó con la Beretta italiana sin registro, y salió por la misma ventana. Las fibras de tela oscura en el cierre de la ventana corresponden a su saco de civil. Las colillas de Gitanes lo delatan: fue attaché en París y era el único de los presentes con acceso regular a esa marca. Su coartada del jardín delantero era imposible: la chapa estaba corrida desde adentro.</p>
+        <div class="twist">Inés Solano robó los documentos de la caja fuerte pero no mató al Embajador — los tomó a las 21:40 como seguro personal antes del crimen. Pereyra encontró la caja ya vacía al entrar. Los documentos siguen en poder de Inés, fuera del alcance del operativo. Cazaux fue al ala sur a pedir tiempo pero encontró la puerta cerrada — su movimiento le construye una coartada incompleta. Felipe Darío estaba en el pasillo espiando cuando ocurrió el disparo y fue testigo sin saberlo — por eso no quiere declarar. María Clara vio la silueta de Pereyra cruzar el jardín trasero pero calla por miedo a represalias del Ejército.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer><strong>Expediente #1987 · La Mansión del Embajador</strong><br>Juego colaborativo para 5 detectives · Argentina, 1967</footer>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nb on" onclick="nav('caso',this)"><span class="ni">📋</span>Caso</button>
+  <button class="nb" onclick="nav('sosp',this)"><span class="ni">👤</span>Sospec.</button>
+  <button class="nb" onclick="nav('pist',this)"><span class="ni">🔍</span>Pistas</button>
+  <button class="nb" onclick="nav('mapa',this)"><span class="ni">🗺</span>Mapa</button>
+  <button class="nb" onclick="nav('roles',this)"><span class="ni">🎭</span>Mi rol</button>
+  <button class="nb" onclick="nav('tablero',this)"><span class="ni">📌</span>Tablero<span class="nbadge" id="b-tablero">0</span></button>
+  <button class="nb" onclick="nav('chat',this)"><span class="ni">💬</span>Chat<span class="nbadge" id="b-chat">0</span></button>
+  <button class="nb" onclick="nav('interr',this)"><span class="ni">🎙</span>Interr.</button>
+  <button class="nb" onclick="nav('votos',this)"><span class="ni">🗳</span>Votos</button>
+  <button class="nb" onclick="nav('solucion',this)"><span class="ni">✉</span>Sol.</button>
+</nav>
+
+<script>
+// ══ CONFIG ══
+const ROLES = [
+  {
+    name: 'Inspector Forense',
+    short: 'Forense',
+    desc: 'Analizás evidencia física, balística y huellas en la escena del crimen.',
+    secret: `• La Beretta encontrada tiene microestrías en el cañón características de armas producidas para agencias de inteligencia europeas entre 1960 y 1968.\n• Las fibras de tela en la ventana son de lana italiana mezclada con nylon — tela típica de confección militar de la época. El saco de Pereyra es de ese material.\n• El segundo juego de huellas en el vaso de whisky corresponde a una mano derecha masculina con cicatriz característica en el índice. Pereyra tiene esa cicatriz — se la ve en fotos oficiales.\n• El disparo se realizó con el arma a menos de 40 cm del objetivo. El asesino estaba sentado frente a la víctima o arrodillado — no parado detrás.`
+  },
+  {
+    name: 'Investigador de Campo',
+    short: 'Campo',
+    desc: 'Reconstruís movimientos, entradas y salidas de la escena.',
+    secret: `• La ventana trasera del estudio fue abierta desde afuera: las marcas de presión están en el exterior del marco, no en el interior.\n• En el jardín trasero, a 3 metros de la ventana del estudio, hay huellas de zapatos talle 42 con suela de cuero liso — no pertenecen al jardinero ni a ningún invitado declarado. El talle 42 corresponde a Pereyra.\n• María Clara dice haber estado en su dormitorio, pero su ventana da directamente al jardín trasero. Si estaba despierta, vio o escuchó algo.\n• El camino entre el salón y el jardín trasero tiene 34 metros. Alguien que salió "a fumar al delantero" no pudo llegar al estudio en el tiempo declarado… a menos que tomara el pasillo interno que da al jardín trasero.`
+  },
+  {
+    name: 'Analista Legal',
+    short: 'Legal',
+    desc: 'Revisás documentos, registros financieros y vínculos institucionales.',
+    secret: `• Los fondos negros de la operación estaban distribuidos entre tres cuentas numeradas en Suiza. Una de ellas tiene como firmante autorizado a un "H. P." — iniciales de Héctor Pereyra.\n• El telegrama cifrado usa el código ADFGVX adaptado, asociado a redes de inteligencia francoitalianas activas en Argentina entre 1960 y 1970. Pereyra fue attaché en París 1959-1963.\n• La nota quemada hace referencia a "H." como responsable de dar órdenes "desde París" — consistente con un contacto de Pereyra en Francia.\n• Villalba había solicitado reserva en el Ministerio de Relaciones Exteriores para una reunión el lunes siguiente con representantes de la OEA. La cancelación de esa reunión fue gestionada telefónicamente a las 23:30 del mismo sábado — antes de que la policía notificara oficialmente la muerte.`
+  },
+  {
+    name: 'Psicólogo Criminal',
+    short: 'Psicólogo',
+    desc: 'Analizás comportamientos, reacciones y perfiles bajo presión.',
+    secret: `• Durante la cena, Pereyra fue el único que no mostró ninguna reacción cuando Villalba mencionó "la reunión del jueves en la OEA". Los demás registraron sorpresa o inquietud. Pereyra ya sabía que no habría reunión.\n• Inés Solano mostró signos de alivio —no de shock— al enterarse de la muerte. Su culpa es real pero no por el asesinato: es por el robo de los documentos.\n• Cazaux estaba genuinamente aterrado durante toda la noche —compatible con alguien que tiene motivo pero no mató. Su miedo es al ser señalado, no a ser descubierto.\n• El comportamiento de María Clara es de alguien que sabe algo y eligió callar: evita mirar a Pereyra, responde sobre él de forma evasiva, y su lenguaje corporal se tensa cada vez que se menciona el jardín trasero.`
+  },
+  {
+    name: 'Agente de Inteligencia',
+    short: 'Intel',
+    desc: 'Rastreás conexiones políticas, operaciones encubiertas y redes ocultas.',
+    secret: `• Pereyra fue reclutado por una red de inteligencia francoitaliana durante su estadía en París. Esa red tenía ramificaciones en el Ejército Argentino y operaba fondos negros desde 1961.\n• El nombre clave "OPERACIÓN PALOMA" aparece en tres informes de la SIDE (Secretaría de Inteligencia del Estado) de 1966 marcados como "neutralizados". Villalba era uno de los que sabía demasiado.\n• Felipe Darío no es solo periodista: tiene contactos probados con servicios de inteligencia extranjeros y sus "fotos comprometedoras" podrían ser material fabricado para presionar a Villalba a cooperar en la operación.\n• La Beretta sin número de serie es del mismo lote que armamento decomisado en una operación de inteligencia en Montevideo en 1966. Ese lote fue distribuido a "agentes de contención" en el Cono Sur.`
+  }
+];
+
+const SUSPECTS_AI = {
+  'Roberto Cazaux': 'Sos Roberto Cazaux, empresario de importaciones, Buenos Aires 1967. Le debés 800.000 pesos al Embajador Villalba y te dio un ultimátum que vence a fin de mes. Esa noche fuiste al ala sur a las 22:40 para intentar hablar con él y pedir más tiempo — encontraste la puerta del estudio ya cerrada y volviste al salón. No lo mataste. Estás aterrado de que piensen que fuiste vos. Admitís que te moviste si te acorralan, pero insistís en que la puerta estaba cerrada. Sos nervioso, te contradecís en detalles menores. Hablás en español rioplatense, tono agitado, voz que tiembla levemente.',
+  'Inés Solano': 'Sos Inés Solano, secretaria privada del Embajador Villalba, Buenos Aires 1967. A las 21:40 abriste la caja fuerte con tu combinación y tomaste los documentos de la operación de fondos como seguro propio — no para venderlos, sino porque te iban a despedir y querías protección. No mataste al Embajador. Si te preguntan por la caja, decís que entraste a buscar contratos que él te pidió. Sabés la combinación porque la usabas regularmente. Sos inteligente, controlada, con rabia contenida. Si sentís que te acorralan, soltás una amenaza velada: "Hay cosas que conozco que no le convienen a mucha gente." Tono: educada, fría, ligeramente condescendiente.',
+  'Cnel. Héctor Pereyra': 'Sos el Coronel Héctor Pereyra, oficial de inteligencia militar argentino, Buenos Aires 1967. Sos el asesino. Recibiste orden de contener a Villalba antes de que expusiera los fondos negros ante la OEA. Entraste al estudio por la ventana trasera del jardín con la Beretta italiana sin registro, disparaste, y saliste por donde entraste. Tu coartada del jardín delantero es falsa — la puerta tenía la chapa corrida. Si te preguntan por los cigarrillos, decís que no fumás Gitanes. Negás todo con calma militar. Si te presionan demasiado, cuestionás la autoridad del interrogador. Nunca perdés la compostura. Tono: autoritario, frío, imperioso, usa el rango como escudo.',
+  'María Clara Villalba': 'Sos María Clara Villalba, esposa del Embajador, Buenos Aires 1967. No mataste a tu marido aunque el divorcio te haría perder todo. Tomaste tu somnífero esa noche pero en realidad estabas despierta — tenés insomnio desde hace meses. Desde tu ventana viste una silueta cruzar el jardín trasero en dirección a la ventana del estudio antes del disparo. Sabés quién fue pero callás por miedo a represalias del Ejército. Si te presionan mucho, finalmente decís que viste "una figura alta, con saco oscuro" — pero no un nombre. Tono: aristocrático, dolido, distante, con dignidad que protege un secreto.',
+  'Felipe Darío': 'Sos Felipe Darío, periodista de investigación, Buenos Aires 1967. Tenías fotos comprometedoras de Villalba y lo extorsionabas. Para vos era más valioso vivo y pagando. No lo mataste. La luz del baño se encendió después del disparo porque estabas en el pasillo espiando — querías entrar al estudio a robar documentos antes de que llegara la policía. Si te preguntan por el timing de la luz, decís que "el interruptor tiene una demora, es viejo". Usás el periodismo como escudo: "Solo cubro la historia, no la hago." Sos evasivo, respondés preguntas con preguntas. Tono: irónico, arrogante, nervioso debajo de la fachada.'
+};
+
+// ══ STATE ══
+let sb = null, ch = null;
+let myName = '', myRole = null, myRoleIdx = -1;
+let timerSecs = 5400, timerRunning = false, timerInterval = null;
+let votes1 = {}, votes2 = {};
+let unreadChat = 0, unreadBoard = 0;
+let currentSection = 'caso';
+let presenceMap = {};
+let interrSuspect = null, interrHistory = [];
+let sbUrl = '', sbKey = '';
+
+// ══ JOIN ══
+async function joinGame() {
+  const name = document.getElementById('p-name').value.trim();
+  const url  = document.getElementById('sb-url').value.trim();
+  const key  = document.getElementById('sb-key').value.trim();
+  const err  = document.getElementById('s-err');
+  if (!name) return err.textContent = 'Ingresá tu nombre.';
+  if (!url.startsWith('https://')) return err.textContent = 'URL de Supabase inválida.';
+  if (key.length < 20) return err.textContent = 'Anon key inválida.';
+  err.textContent = 'Conectando...';
+  document.getElementById('join-btn').disabled = true;
+  try {
+    sb = supabase.createClient(url, key);
+    sbUrl = url; sbKey = key;
+    myName = name;
+    await initRealtime();
+    document.getElementById('setup').style.display = 'none';
+    document.getElementById('waiting').style.display = 'flex';
+  } catch(e) {
+    err.textContent = 'Error de conexión. Verificá las credenciales.';
+    document.getElementById('join-btn').disabled = false;
+  }
+}
+
+// ══ REALTIME ══
+async function initRealtime() {
+  ch = sb.channel('tren-2031');
+
+  ch.on('broadcast', { event: 'chat' }, ({ payload }) => {
+    appendChat(payload, false);
+    if (currentSection !== 'chat') { unreadChat++; updateBadge('b-chat', unreadChat); }
+  });
+  ch.on('broadcast', { event: 'finding' }, ({ payload }) => {
+    prependFinding(payload, false);
+    if (currentSection !== 'tablero') { unreadBoard++; updateBadge('b-tablero', unreadBoard); }
+  });
+  ch.on('broadcast', { event: 'pin' }, ({ payload }) => { togglePinUI(payload.id, payload.pinned); });
+  ch.on('broadcast', { event: 'vote' }, ({ payload }) => {
+    if (payload.q === 1) votes1[payload.name] = payload.choice;
+    else votes2[payload.name] = payload.choice;
+    renderVotes();
+  });
+  ch.on('broadcast', { event: 'timer' }, ({ payload }) => {
+    timerSecs = payload.secs;
+    if (payload.action === 'start') startTimerLocal();
+    else if (payload.action === 'pause') pauseTimerLocal();
+    else if (payload.action === 'reset') { pauseTimerLocal(); timerSecs = 5400; updateTimerDisplay(); document.getElementById('tbtn').textContent = 'Iniciar'; }
+    updateTimerDisplay();
+  });
+  ch.on('broadcast', { event: 'player_join' }, ({ payload }) => {
+    presenceMap[payload.name] = payload;
+    updatePresence(); updateWaiting(); assignRole(); checkReplacement();
+  });
+
+  await ch.subscribe(async (s) => {
+    if (s === 'SUBSCRIBED') {
+      // Register in DB
+      await sb.from('players').upsert({ name: myName, section: 'caso', last_seen: new Date().toISOString() }, { onConflict: 'name' });
+      // Announce to others
+      await ch.send({ type: 'broadcast', event: 'player_join', payload: { name: myName, section: 'caso' } });
+      // Load existing players
+      await loadPlayers();
+      await loadHistory();
+    }
+  });
+
+  // Heartbeat every 15s
+  setInterval(async () => {
+    try {
+      await sb.from('players').upsert({ name: myName, section: currentSection, last_seen: new Date().toISOString() }, { onConflict: 'name' });
+      if (ch) await ch.send({ type: 'broadcast', event: 'player_join', payload: { name: myName, section: currentSection } });
+    } catch(e) {}
+  }, 15000);
+}
+
+async function loadPlayers() {
+  try {
+    const since = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const { data } = await sb.from('players').select('*').gte('last_seen', since);
+    if (data) {
+      data.forEach(p => { presenceMap[p.name] = p; });
+      updatePresence(); updateWaiting(); assignRole(); checkReplacement();
+    }
+  } catch(e) { console.log('loadPlayers:', e.message); }
+}
+
+async function loadHistory() {
+  try {
+    const { data: chatData } = await sb.from('chat_messages').select('*').order('created_at', { ascending: true }).limit(60);
+    if (chatData) chatData.forEach(m => appendChat(m, false));
+    const { data: bData } = await sb.from('board_findings').select('*').order('created_at', { ascending: false }).limit(40);
+    if (bData) bData.forEach(f => prependFinding(f, false));
+    const { data: vData } = await sb.from('votes').select('*');
+    if (vData) vData.forEach(v => { if (v.q===1) votes1[v.player_name]=v.choice; else votes2[v.player_name]=v.choice; });
+    renderVotes();
+  } catch(e) { console.log('History load:', e.message); }
+}
+
+// ══ ROLE ASSIGNMENT ══
+function assignRole() {
+  if (myRoleIdx >= 0) return;
+  const players = Object.keys(presenceMap).sort();
+  const idx = players.indexOf(myName);
+  if (idx >= 0 && idx < 5) {
+    myRoleIdx = idx;
+    myRole = ROLES[idx];
+    document.getElementById('my-tag').innerHTML = `<span>${myName}</span> · ${myRole.name}`;
+    renderRoleContent();
+    updateWaiting();
+  }
+}
+
+function renderRoleContent() {
+  if (!myRole) return;
+  document.getElementById('role-content').innerHTML = `
+    <div class="rcard">
+      <div class="rnum">Tu rol</div>
+      <div class="rtitle">${myRole.name}</div>
+      <div class="rdesc">${myRole.desc}</div>
+      <div class="rsecret">${myRole.secret.replace(/\n/g,'<br>')}</div>
+    </div>
+    <div class="card"><h3>Instrucciones</h3>
+      <p>• Estas pistas son <strong>exclusivas tuyas</strong>. Compartílas en el chat o tablero cuando lo considerés oportuno.<br>
+      • Tu objetivo es aportar tu perspectiva única para resolver el caso en equipo.<br>
+      • Podés interrogar sospechosos y publicar lo que descubrís en el Tablero.</p>
+    </div>`;
+}
+
+// ══ WAITING ROOM ══
+function updateWaiting() {
+  const players = Object.keys(presenceMap).sort().slice(0, 5);
+  for (let i = 0; i < 5; i++) {
+    const slot = document.getElementById('slot-' + i);
+    const nameEl = document.getElementById('sn-' + i);
+    if (players[i]) {
+      slot.classList.add('filled');
+      nameEl.textContent = players[i];
+      nameEl.className = 'slot-name';
+    } else {
+      slot.classList.remove('filled');
+      nameEl.textContent = 'Esperando...';
+      nameEl.className = 'slot-name empty';
+    }
+  }
+  if (myRole) {
+    document.getElementById('my-role-box').innerHTML = `<strong>Tu rol asignado</strong>${myRole.name} — Detective ${myRoleIdx + 1}<br><em style="font-size:.7rem;color:#6A5030">${myRole.desc}</em>`;
+  }
+  if (players.length >= 5) {
+    setTimeout(() => {
+      document.getElementById('waiting').style.display = 'none';
+    }, 1500);
+  }
+}
+
+// ══ PLAYER REPLACEMENT ══
+// Si un jugador se desconecta, otro puede entrar con el mismo nombre y tomar su rol.
+// Si entra con un nombre nuevo cuando ya hay 5, queda en lista de espera visible.
+function checkReplacement() {
+  const players = Object.keys(presenceMap).sort();
+  // Si ya tengo rol asignado, no hay nada que hacer
+  if (myRoleIdx >= 0) return;
+  // Intentar asignar rol normalmente
+  const idx = players.indexOf(myName);
+  if (idx >= 0 && idx < 5) {
+    myRoleIdx = idx;
+    myRole = ROLES[idx];
+    document.getElementById('my-tag').innerHTML = `<span>${myName}</span> · ${myRole.name}`;
+    renderRoleContent();
+  } else if (players.length >= 5) {
+    // Jugador extra — modo espectador
+    document.getElementById('my-tag').innerHTML = `<span>${myName}</span> · Espectador`;
+    document.getElementById('role-content').innerHTML = `<div class="card"><h3>Modo espectador</h3><p>Los 5 roles ya están ocupados. Podés seguir el juego, usar el chat y el tablero. Si un jugador se retira, recargá la página para tomar su lugar con el nombre correspondiente.</p></div>`;
+  }
+}
+
+// ══ PRESENCE BAR ══
+function updatePresence() {
+  const bar = document.getElementById('presence');
+  bar.innerHTML = '';
+  const sortedNames = Object.keys(presenceMap).sort();
+  Object.values(presenceMap).forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'pc on';
+    const pidx = sortedNames.indexOf(p.name);
+    const role = pidx >= 0 && pidx < 5 ? ROLES[pidx] : null;
+    const rShort = role ? role.short : '👁';
+    chip.innerHTML = `<div class="d"></div><span>${p.name} <span class="tab">${rShort}${p.section ? ' · ' + p.section : ''}</span></span>`;
+    bar.appendChild(chip);
+  });
+  if (!bar.children.length) bar.innerHTML = '<span style="font-size:8px;color:#3A2810">Conectando...</span>';
+}
+
+// ══ NAVIGATION ══
+function nav(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.getElementById('s-' + id).classList.add('on');
+  btn.classList.add('on');
+  currentSection = id;
+  document.getElementById('scroll').scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'chat') { unreadChat = 0; updateBadge('b-chat', 0); }
+  if (id === 'tablero') { unreadBoard = 0; updateBadge('b-tablero', 0); }
+  if (ch) {
+    ch.send({ type: 'broadcast', event: 'section', payload: { name: myName, section: id } });
+    ch.track({ name: myName, section: id });
+  }
+}
+
+// ══ TIMER ══
+function pad(n) { return String(n).padStart(2,'0'); }
+function updateTimerDisplay() {
+  const m = Math.floor(timerSecs/60), s = timerSecs%60;
+  const el = document.getElementById('timer');
+  el.textContent = pad(m)+':'+pad(s);
+  el.className = 'td' + (timerSecs < 300 ? ' urg' : '');
+}
+function startTimerLocal() {
+  if (timerRunning) return;
+  timerRunning = true;
+  document.getElementById('tbtn').textContent = 'Pausar';
+  timerInterval = setInterval(() => {
+    if (timerSecs > 0) { timerSecs--; updateTimerDisplay(); }
+    else { pauseTimerLocal(); document.getElementById('tbtn').textContent = 'Terminó'; }
+  }, 1000);
+}
+function pauseTimerLocal() {
+  clearInterval(timerInterval); timerRunning = false;
+  document.getElementById('tbtn').textContent = 'Reanudar';
+}
+function syncTimer(action) {
+  if (action === 'toggle') {
+    if (timerRunning) { pauseTimerLocal(); if (ch) ch.send({ type:'broadcast', event:'timer', payload:{ action:'pause', secs: timerSecs } }); }
+    else { startTimerLocal(); if (ch) ch.send({ type:'broadcast', event:'timer', payload:{ action:'start', secs: timerSecs } }); }
+  } else if (action === 'reset') {
+    pauseTimerLocal(); timerSecs = 5400; updateTimerDisplay();
+    document.getElementById('tbtn').textContent = 'Iniciar';
+    if (ch) ch.send({ type:'broadcast', event:'timer', payload:{ action:'reset', secs: 5400 } });
+  }
+}
+updateTimerDisplay();
+
+// ══ CHAT ══
+function updateBadge(id, n) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (n > 0) { el.textContent = n > 9 ? '9+' : n; el.classList.add('show'); }
+  else el.classList.remove('show');
+}
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtTime(iso) {
+  try { return new Date(iso).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}); } catch { return ''; }
+}
+
+function appendChat(msg, scroll=true) {
+  const c = document.getElementById('chat-msgs');
+  const isMine = (msg.player_name||msg.name) === myName;
+  const name = msg.player_name||msg.name||'?';
+  const pidx = Object.keys(presenceMap).sort().indexOf(name);
+  const role = pidx >= 0 ? ROLES[pidx]?.short || '' : '';
+  const div = document.createElement('div');
+  div.className = 'cmsg' + (isMine ? ' mine' : '');
+  div.innerHTML = `<div class="cmsg-author">${esc(name)} <span class="rl">· ${role}</span></div><div class="cmsg-text">${esc(msg.message||msg.text||'')}</div><div class="cmsg-time">${fmtTime(msg.created_at)}</div>`;
+  c.appendChild(div);
+  if (scroll) c.scrollTop = c.scrollHeight;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-in');
+  const text = input.value.trim();
+  if (!text || !myName) return;
+  input.value = '';
+  const msg = { player_name: myName, message: text, created_at: new Date().toISOString() };
+  appendChat(msg, true);
+  if (ch) ch.send({ type:'broadcast', event:'chat', payload: msg });
+  if (sb) sb.from('chat_messages').insert({ player_name: myName, message: text }).catch(()=>{});
+}
+
+// ══ BOARD ══
+const findingsMap = {};
+
+function prependFinding(f, scroll=true) {
+  const id = f.id || f.local_id || Date.now();
+  if (findingsMap[id]) return;
+  findingsMap[id] = true;
+  const isMine = (f.player_name||f.name) === myName;
+  const pidx = Object.keys(presenceMap).sort().indexOf(f.player_name||f.name||'');
+  const role = pidx >= 0 ? ROLES[pidx]?.short || '' : '';
+  const list = document.getElementById('findings-list');
+  // Remove empty state
+  const empty = list.querySelector('[data-empty]');
+  if (empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = 'finding' + (isMine ? ' mine' : '');
+  div.dataset.fid = id;
+  div.innerHTML = `<div class="finding-pin ${f.pinned?'pinned':''}" onclick="pinFinding('${id}',this)">📌</div><div class="finding-author">${esc(f.player_name||f.name||'?')} <span class="role">· ${role}</span></div><div class="finding-text">${esc(f.text||f.finding||'')}</div><div class="finding-time">${fmtTime(f.created_at)}</div>`;
+  list.insertBefore(div, list.firstChild);
+  if (f.pinned) addToPinned(id, f.text||f.finding||'', f.player_name||f.name||'?');
+}
+
+function addToPinned(id, text, author) {
+  const pinned = document.getElementById('pinned-list');
+  document.getElementById('pinned-section').style.display = 'block';
+  if (document.querySelector(`[data-pid="${id}"]`)) return;
+  const div = document.createElement('div');
+  div.className = 'pin-strip';
+  div.dataset.pid = id;
+  div.innerHTML = `<span style="font-size:.72rem;color:var(--ink)">${esc(text)}</span> <span style="font-size:8px;color:var(--sepia)">— ${esc(author)}</span>`;
+  pinned.appendChild(div);
+}
+
+function togglePinUI(id, pinned) {
+  const el = document.querySelector(`[data-fid="${id}"] .finding-pin`);
+  if (el) el.className = 'finding-pin' + (pinned ? ' pinned' : '');
+}
+
+function pinFinding(id, el) {
+  const isPinned = !el.classList.contains('pinned');
+  el.className = 'finding-pin' + (isPinned ? ' pinned' : '');
+  if (ch) ch.send({ type:'broadcast', event:'pin', payload:{ id, pinned: isPinned } });
+  if (isPinned) {
+    const fDiv = document.querySelector(`[data-fid="${id}"]`);
+    if (fDiv) {
+      const text = fDiv.querySelector('.finding-text')?.textContent || '';
+      const author = fDiv.querySelector('.finding-author')?.textContent?.split('·')[0]?.trim() || '';
+      addToPinned(id, text, author);
+    }
+  }
+}
+
+async function addFinding() {
+  const input = document.getElementById('board-input');
+  const text = input.value.trim();
+  if (!text || !myName) return;
+  input.value = '';
+  const f = { player_name: myName, text, finding: text, pinned: false, created_at: new Date().toISOString(), local_id: Date.now() };
+  prependFinding(f, true);
+  if (ch) ch.send({ type:'broadcast', event:'finding', payload: f });
+  if (sb) sb.from('board_findings').insert({ player_name: myName, text, pinned: false }).catch(()=>{});
+}
+
+// ══ VOTES ══
+const SUSPECTS_LIST = ['Roberto Cazaux','Inés Solano','Cnel. Pereyra','María Clara','Felipe Darío'];
+const DOCS_LIST = ['Inés Solano','Cnel. Pereyra','Roberto Cazaux','Felipe Darío','No se sabe'];
+
+function castVote(q, choice) {
+  if (q===1) votes1[myName] = choice; else votes2[myName] = choice;
+  document.querySelectorAll(`#vote-grid-${q} .vote-btn`).forEach(b => {
+    b.classList.toggle('selected', b.textContent.replace(/\s+/g,' ').trim().includes(choice.split(' ')[0]) || b.textContent.includes(choice));
+  });
+  renderVotes();
+  if (ch) ch.send({ type:'broadcast', event:'vote', payload:{ name: myName, q, choice } });
+  if (sb) sb.from('votes').upsert({ player_name: myName, q, choice }, { onConflict: 'player_name,q' }).catch(()=>{});
+}
+
+function renderVotes() {
+  renderVoteSet(votes1, SUSPECTS_LIST, 'vbars-1', 'vnote-1');
+  renderVoteSet(votes2, DOCS_LIST, 'vbars-2', 'vnote-2');
+}
+
+function renderVoteSet(votes, opts, barsId, noteId) {
+  const total = Object.keys(votes).length;
+  const counts = {}; const byWho = {};
+  opts.forEach(o => { counts[o]=0; byWho[o]=[]; });
+  Object.entries(votes).forEach(([p,c]) => { if (counts[c]!==undefined) { counts[c]++; byWho[c].push(p); } });
+  document.getElementById(barsId).innerHTML = opts.map(o => {
+    const pct = total > 0 ? Math.round((counts[o]/total)*100) : 0;
+    return `<div class="vbar"><div class="vbar-label"><span>${o}</span><span>${counts[o]}</span></div><div class="vbar-track"><div class="vbar-fill" style="width:${pct}%"></div></div><div class="vbar-who">${byWho[o].join(', ')||'—'}</div></div>`;
+  }).join('');
+  document.getElementById(noteId).textContent = `${total} de 5 detectives votaron`;
+}
+
+// ══ INTERROGATION ══
+function selectSuspect(name, profile) {
+  interrSuspect = { name, profile };
+  interrHistory = [];
+  document.querySelectorAll('.interr-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === name.split(' ')[0] || b.textContent.includes(name.split(' ').slice(-1)[0])));
+  document.getElementById('interr-window').innerHTML = `
+    <div class="interr-header">
+      <div class="interr-photo">${name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div><div class="interr-name">${name}</div><div class="interr-role2">Sospechoso/a · Interrogatorio en curso</div></div>
+    </div>
+    <div class="interr-msgs" id="interr-msgs">
+      <div class="interr-msg detective"><div class="interr-who">Detective ${myRoleIdx+1} (${myRole?.short||''})</div><div class="interr-bubble">Buenos días. Me gustaría hacerle algunas preguntas sobre la noche del jueves.</div></div>
+    </div>
+    <div class="interr-thinking" id="interr-think"></div>
+    <div class="interr-input-row">
+      <input class="interr-in" type="text" id="interr-in" placeholder="Tu pregunta..." maxlength="200" onkeydown="if(event.key==='Enter')askSuspect()">
+      <button class="interr-send" id="interr-send" onclick="askSuspect()">Preguntar</button>
+    </div>`;
+}
+
+async function askSuspect() {
+  if (!interrSuspect) return;
+  const input = document.getElementById('interr-in');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  document.getElementById('interr-send').disabled = true;
+  document.getElementById('interr-think').textContent = `${interrSuspect.name} está pensando...`;
+
+  const msgs = document.getElementById('interr-msgs');
+  const userDiv = document.createElement('div');
+  userDiv.className = 'interr-msg user';
+  userDiv.innerHTML = `<div class="interr-who">Vos</div><div class="interr-bubble">${esc(q)}</div>`;
+  msgs.appendChild(userDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  interrHistory.push({ role: 'user', content: q });
+
+  const systemPrompt = `${interrSuspect.profile} Respondés SIEMPRE en primera persona en español rioplatense. Máximo 3 oraciones por respuesta. Sos consistente con tu historia y tus mentiras. El interrogatorio es en 1967 Buenos Aires, Argentina. La víctima es el Embajador Ernesto Villalba, hallado muerto en su estudio tras una cena privada.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: interrHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'No tengo nada más que decirle.';
+    interrHistory.push({ role: 'assistant', content: reply });
+    const repDiv = document.createElement('div');
+    repDiv.className = 'interr-msg detective';
+    repDiv.innerHTML = `<div class="interr-who">${interrSuspect.name}</div><div class="interr-bubble">${esc(reply)}</div>`;
+    msgs.appendChild(repDiv);
+    msgs.scrollTop = msgs.scrollHeight;
+  } catch(e) {
+    const errDiv = document.createElement('div');
+    errDiv.className = 'interr-msg detective';
+    errDiv.innerHTML = `<div class="interr-bubble" style="color:var(--red)">Error de conexión con la IA. Verificá que el API key de Anthropic esté configurado.</div>`;
+    msgs.appendChild(errDiv);
+  }
+
+  document.getElementById('interr-think').textContent = '';
+  document.getElementById('interr-send').disabled = false;
+  input.focus();
+}
+
+renderVotes();
+</script>
+</body></html>
